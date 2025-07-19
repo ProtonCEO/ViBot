@@ -1,69 +1,71 @@
-'use client'
+'use client';
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { motion } from 'framer-motion'
-import confetti from 'canvas-confetti'
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion } from 'framer-motion';
+import confetti from 'canvas-confetti';
 
 const categories = [
   'Productivity', 'Education', 'Entertainment', 'Health', 'Finance',
   'AI Tools', 'Creative', 'Gaming', 'Business', 'Personal Growth',
   'Tech News', 'Coding', 'Design', 'Lifestyle', 'Music', 'Art',
-]
+];
 
 export default function OnboardingPage() {
-  const router = useRouter()
-  const [selected, setSelected] = useState<string[]>([])
-  const [loading, setLoading] = useState(false)
-  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
+  const router = useRouter();
+  const [selected, setSelected] = useState<string[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const toggle = (category: string) => {
     setSelected(prev =>
       prev.includes(category)
         ? prev.filter(i => i !== category)
         : [...prev, category]
-    )
-  }
+    );
+  };
 
   const showToast = (type: 'success' | 'error', message: string) => {
-    setToast({ type, message })
-    setTimeout(() => setToast(null), 3000)
-  }
+    setToast({ type, message });
+    setTimeout(() => setToast(null), 3000);
+  };
 
   const handleSubmit = async () => {
     if (!selected.length) {
-      showToast('error', 'Select at least one interest!')
-      return
+      showToast('error', 'Select at least one interest!');
+      return;
     }
 
-    setLoading(true)
+    setLoading(true);
 
     try {
       const res = await fetch('/api/onboarding', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ interests: selected }),
-      })
+      });
 
-      const data = await res.json()
+      const data = await res.json();
 
       if (!res.ok || !data.ok) {
-        showToast('error', data.error || 'Failed to save preferences.')
-        setLoading(false)
-        return
+        showToast('error', data.error || 'Failed to save preferences.');
+        setLoading(false);
+        return;
       }
 
-      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } })
-      showToast('success', 'Preferences saved! 🚀')
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+      showToast('success', 'Preferences saved! 🚀 Redirecting…');
 
-      router.push('/explore')
+      setTimeout(() => {
+        router.push('/explore');
+      }, 1500);
     } catch (err) {
-      console.error('🚨 Error:', err)
-      showToast('error', 'Unexpected error. Try again.')
+      console.error('🚨 Error:', err);
+      showToast('error', 'Unexpected error. Try again.');
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 p-6">
@@ -114,5 +116,5 @@ export default function OnboardingPage() {
         )}
       </motion.div>
     </main>
-  )
+  );
 }

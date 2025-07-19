@@ -19,10 +19,7 @@ export default function PublicSignupPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({
-          ...form,
-          role: 'USER', // 👈 public user role
-        }),
+        body: JSON.stringify({ ...form, role: 'USER' }),
       })
 
       const data = await res.json()
@@ -33,11 +30,11 @@ export default function PublicSignupPage() {
         return
       }
 
-      // 🚀 redirect to onboarding
-      router.push('/onboarding')
-    } catch (err) {
-      setLoading(false)
+      // 👇 redirect to login after signup
+      router.push('/login')
+    } catch {
       setError('Something went wrong. Try again.')
+      setLoading(false)
     }
   }
 

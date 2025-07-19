@@ -18,6 +18,13 @@ export const authOptions: NextAuthOptions = {
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      authorization: {
+        params: {
+          prompt: "select_account consent", // 👈 force account selection
+          access_type: "offline",
+          response_type: "code",
+        },
+      },
     }),
     CredentialsProvider({
       name: "Credentials",
@@ -53,26 +60,25 @@ export const authOptions: NextAuthOptions = {
     async jwt({
       token,
       user,
-      account,
-      profile,
       trigger,
-      isNewUser,
-      session,
     }: {
       token: JWT;
       user?: User | AdapterUser;
-      account?: Account | null;
-      profile?: Profile;
       trigger?: "signIn" | "update" | "signUp";
-      isNewUser?: boolean;
-      session?: Session;
     }): Promise<JWT> {
+      // Always fetch fresh user from DB
       if (user) {
-        token.id = user.id;
-        token.email = user.email ?? "";
-        token.role = (user as any).role ?? Role.USER;
-        token.hasOnboarded = (user as any).hasOnboarded ?? false;
-        token.interests = (user as any).interests ?? [];
+        const dbUser = await prisma.user.findUnique({
+          where: { email: user.email! },
+        });
+
+        if (dbUser) {
+          token.id = dbUser.id;
+          token.email = dbUser.email;
+          token.role = dbUser.role;
+          token.hasOnboarded = dbUser.hasOnboarded ?? false;
+          token.interests = dbUser.interests ?? [];
+        }
       }
 
       if (trigger === "update") {
