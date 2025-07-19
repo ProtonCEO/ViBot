@@ -84,14 +84,15 @@ export default function ChatPage() {
 
       const data = await res.json()
 
-      if (data.reply) {
-        await new Promise(res => setTimeout(res, 1000))
-        setMessages(prev => [...prev, { sender: 'BOT', text: data.reply }])
-      } else {
-        setMessages(prev => [...prev, { sender: 'BOT', text: '🤖 Sorry, no reply available.' }])
-      }
+      await new Promise(res => setTimeout(res, 1000))
+
+      const replyText = data.reply ?? '🤖 Sorry, no reply available.'
+      setMessages(prev => [...prev, { sender: 'BOT', text: replyText }])
     } catch {
-      setMessages(prev => [...prev, { sender: 'BOT', text: '❌ Something went wrong.' }])
+      setMessages(prev => [
+        ...prev,
+        { sender: 'BOT', text: '❌ Something went wrong.' }
+      ])
     } finally {
       setLoading(false)
     }
