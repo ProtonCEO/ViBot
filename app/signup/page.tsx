@@ -25,17 +25,16 @@ export default function PublicSignupPage() {
         }),
       })
 
-      if (res.redirected) {
-        router.push(res.url)
-        return
-      }
-
       const data = await res.json()
       setLoading(false)
 
       if (!res.ok) {
         setError(data.error || 'Signup failed')
+        return
       }
+
+      // 🚀 redirect to onboarding
+      router.push('/onboarding')
     } catch (err) {
       setLoading(false)
       setError('Something went wrong. Try again.')
