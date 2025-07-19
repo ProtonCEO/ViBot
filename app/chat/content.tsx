@@ -19,10 +19,10 @@ type Bot = {
   tags?: string[]
 }
 
-export default function ChatContent() {
+export default function ChatPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const botId = searchParams?.get('botId')
+  const botId = searchParams?.get('botId') ?? ''
 
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState<Message[]>([])
@@ -84,14 +84,22 @@ export default function ChatContent() {
 
       const data = await res.json()
 
-      await new Promise(res => setTimeout(res, 1000))
-
-      const replyText = data.reply ?? '🤖 Sorry, no reply available.'
-      setMessages(prev => [...prev, { sender: 'BOT', text: replyText }])
+      if (data.reply) {
+        await new Promise(res => setTimeout(res, 1000))
+        setMessages(prev => [
+          ...prev,
+          { sender: 'BOT', text: data.reply ?? '🤖 No reply.' },
+        ])
+      } else {
+        setMessages(prev => [
+          ...prev,
+          { sender: 'BOT', text: '🤖 Sorry, no reply available.' },
+        ])
+      }
     } catch {
       setMessages(prev => [
         ...prev,
-        { sender: 'BOT', text: '❌ Something went wrong.' }
+        { sender: 'BOT', text: '❌ Something went wrong.' },
       ])
     } finally {
       setLoading(false)
