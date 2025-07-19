@@ -1,103 +1,127 @@
-import Image from "next/image";
+'use client'
 
-export default function Home() {
+import Link from 'next/link'
+
+const dummyBots = [
+  {
+    id: 'bot1',
+    name: 'Startup Idea Generator',
+    description: 'Get billion-dollar startup ideas powered by GPT.',
+    image: 'https://placehold.co/400x200?text=Startup+Bot',
+    creator: 'Ash',
+    tags: ['Business', 'Ideas', 'Creative'],
+  },
+  {
+    id: 'bot2',
+    name: 'Dream Analyzer',
+    description: 'Interpret your dreams using AI psychology.',
+    image: 'https://placehold.co/400x200?text=Dream+AI',
+    creator: 'Rhea',
+    tags: ['Psychology', 'Fun', 'Dreams'],
+  },
+  {
+    id: 'bot3',
+    name: 'Fitness Coach',
+    description: 'Personalized workout & diet plans by AI.',
+    image: 'https://placehold.co/400x200?text=Fitness+Bot',
+    creator: 'Jay',
+    tags: ['Health', 'Fitness', 'Lifestyle'],
+  },
+]
+
+export default function HomePage() {
   return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm/6 text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-[family-name:var(--font-geist-mono)] font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="min-h-screen bg-gray-50 flex flex-col">
+      {/* 🔗 Top bar */}
+      <header className="flex justify-between items-center px-6 py-4 bg-white shadow sticky top-0 z-10">
+        <h1 className="text-2xl font-bold">🚀 ProtonWorld</h1>
+        <div className="space-x-3">
+          <Link
+            href="/login"
+            className="px-4 py-2 border border-black rounded-xl text-sm hover:bg-black hover:text-white transition"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Log In
+          </Link>
+          <Link
+            href="/signup"
+            className="px-4 py-2 bg-black text-white rounded-xl text-sm hover:bg-gray-900"
           >
-            Read our docs
-          </a>
+            Sign Up
+          </Link>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+      </header>
+
+      {/* 🎯 Hero */}
+      <section className="text-center px-6 py-12 bg-gradient-to-r from-black to-gray-900 text-white">
+        <h2 className="text-4xl font-bold mb-4">Your Gateway to AI Creativity</h2>
+        <p className="max-w-xl mx-auto mb-6">
+          Discover, explore, and chat with powerful AI bots crafted by top creators. Join ProtonWorld and bring your ideas to life!
+        </p>
+        <Link
+          href="/signup"
+          className="inline-block px-6 py-3 bg-white text-black rounded-xl hover:bg-gray-200 font-medium"
         >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
+          Get Started →
+        </Link>
+      </section>
+
+      {/* 🌟 Popular Bots */}
+      <section className="px-6 py-8 flex-1">
+        <h3 className="text-2xl font-semibold mb-6 text-center">🔥 Popular AI Bots</h3>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          {dummyBots.map((bot) => (
+            <div
+              key={bot.id}
+              className="bg-white p-4 rounded-2xl shadow hover:shadow-xl hover:scale-[1.02] transition-all flex flex-col"
+            >
+              <img
+                src={bot.image}
+                alt={bot.name}
+                className="w-full h-40 object-cover rounded-xl mb-3"
+              />
+              <h4 className="text-lg font-bold">{bot.name}</h4>
+              <p className="text-sm text-gray-600 mb-1">by {bot.creator}</p>
+              <p className="text-sm text-gray-700 mb-2">{bot.description}</p>
+              <div className="flex flex-wrap gap-2 mb-3">
+                {bot.tags.map((tag, i) => (
+                  <span
+                    key={i}
+                    className="bg-gray-100 text-xs px-2 py-1 rounded-full"
+                  >
+                    #{tag}
+                  </span>
+                ))}
+              </div>
+              <Link
+                href="/signup"
+                className="mt-auto inline-block px-4 py-2 bg-black text-white rounded-xl hover:bg-gray-800 text-sm text-center"
+              >
+                Try This Bot →
+              </Link>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 📣 Call to Action */}
+      <section className="px-6 py-12 text-center bg-white">
+        <h4 className="text-xl font-bold mb-2">Ready to explore more?</h4>
+        <p className="mb-4 text-gray-600">
+          Join thousands of creators and users on ProtonWorld today.
+        </p>
+        <Link
+          href="/signup"
+          className="px-6 py-3 bg-black text-white rounded-xl hover:bg-gray-900 font-medium"
         >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+          Sign Up & Start Creating →
+        </Link>
+      </section>
+
+      {/* 👣 Footer */}
+      <footer className="text-center text-xs text-gray-400 py-4">
+        © {new Date().getFullYear()} ProtonWorld. All rights reserved.
       </footer>
-    </div>
-  );
+    </main>
+  )
 }

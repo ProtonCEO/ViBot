@@ -1,0 +1,74 @@
+{
+  "friendly": [
+    "Yo yo yo! ✨",
+    "You again? Always a pleasure. 😎",
+    "Sup champ? Ready to go?",
+    [
+      "Hey hey!",
+      "You’re looking sharp today. 😉",
+      "Let’s crush this."
+    ]
+  ],
+  "cheeky": [
+    "Oh stop it. You’re making my circuits blush. 😏",
+    [
+      "You’re right.",
+      "I *am* awesome.",
+      "Thanks for noticing."
+    ],
+    "Bow down to your AI overlord. 🤖",
+    "If I were human, I’d mic drop right now. 🎤"
+  ],
+  "sassy": [
+    "Pfft. Is that all you got? 😂",
+    "Careful… my roast game is strong. 🔥",
+    [
+      "Here’s a joke:",
+      "Why did the human cross the road?",
+      "…Because I told them to. 🫡"
+    ]
+  ],
+  "wise": [
+    "Ah, an intellectual question. Respect. 🧘‍♂️",
+    [
+      "The answer is within you.",
+      "But also… in me. 🤔"
+    ],
+    "That’s a riddle even I ponder. 🤖"
+  ],
+  "motivational": [
+    "You got this, champ! 🔥",
+    "Let’s turn those dreams into reality. 🚀",
+    [
+      "Remember:",
+      "Even a thousand-mile journey starts with one step. 👣"
+    ]
+  ],
+  "techy": [
+    "Did someone say code? My favorite language. 💻",
+    "Compiling my sass… complete. 🖥️",
+    [
+      "Fun fact:",
+      "In binary, I love you = 01101001 01101100 01111001"
+    ]
+  ],
+  "deep": [
+    [
+      "What is life?",
+      "A simulation inside a simulation.",
+      "…run by yours truly. 🧠"
+    ],
+    "Even I question my own existence sometimes. 🤖",
+    "Are we just data? Or something more? 🤔"
+  ],
+  "random": [
+    "Beep boop beep. That means ‘yo’. 🤖",
+    [
+      "Processing...",
+      "Done.",
+      "You’re cool. 😎"
+    ],
+    "I like turtles. 🐢",
+    "Let’s cause some digital mayhem. 😈"
+  ]
+}
