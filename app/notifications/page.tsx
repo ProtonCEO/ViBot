@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation'
 
 type Notification = {
   id: string
+  title: string
   message: string
+  isRead: boolean
   createdAt: string
 }
 
@@ -35,15 +37,24 @@ export default function NotificationsPage() {
     }
   }
 
+  const markAsRead = async (id: string) => {
+    try {
+      const res = await fetch(`/api/notifications?id=${id}`, { method: 'PATCH' })
+      if (res.ok) {
+        setNotifications(prev =>
+          prev.map(n => (n.id === id ? { ...n, isRead: true } : n))
+        )
+      }
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
   const deleteNotification = async (id: string) => {
     try {
-      const res = await fetch(`/api/notifications/${id}`, {
-        method: 'DELETE',
-      })
+      const res = await fetch(`/api/notifications?id=${id}`, { method: 'DELETE' })
       if (res.ok) {
         setNotifications(prev => prev.filter(n => n.id !== id))
-      } else {
-        console.error('Failed to delete notification')
       }
     } catch (err) {
       console.error(err)
@@ -53,7 +64,14 @@ export default function NotificationsPage() {
   return (
     <main className="min-h-screen bg-gray-100 p-6">
       <header className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Notifications</h1>
+        <h1 className="text-2xl font-bold">
+          Notifications
+          {notifications.some(n => !n.isRead) && (
+            <span className="ml-2 text-xs bg-red-500 text-white px-2 py-0.5 rounded-full">
+              {notifications.filter(n => !n.isRead).length}
+            </span>
+          )}
+        </h1>
         <button
           onClick={() => router.push('/explore')}
           className="px-4 py-2 text-sm border rounded-xl hover:bg-black hover:text-white transition"
@@ -71,20 +89,33 @@ export default function NotificationsPage() {
           {notifications.map(n => (
             <div
               key={n.id}
-              className="bg-white p-4 rounded-xl shadow flex justify-between items-center"
+              className={`bg-white p-4 rounded-xl shadow flex justify-between items-center ${
+                n.isRead ? 'opacity-50' : ''
+              }`}
             >
               <div>
+                <p className="font-semibold">{n.title}</p>
                 <p className="text-sm text-gray-700">{n.message}</p>
                 <p className="text-xs text-gray-400">
                   {new Date(n.createdAt).toLocaleString()}
                 </p>
               </div>
-              <button
-                onClick={() => deleteNotification(n.id)}
-                className="text-red-500 hover:text-red-700 text-sm"
-              >
-                ✕
-              </button>
+              <div className="flex gap-2">
+                {!n.isRead && (
+                  <button
+                    onClick={() => markAsRead(n.id)}
+                    className="text-blue-500 hover:text-blue-700 text-sm"
+                  >
+                    Mark as Read
+                  </button>
+                )}
+                <button
+                  onClick={() => deleteNotification(n.id)}
+                  className="text-red-500 hover:text-red-700 text-sm"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
           ))}
         </div>

@@ -1,38 +1,31 @@
-import repliesData from './replies.json'
+const emojiBank = ['😂', '🔥', '😎', '🤖', '✨', '🧠', '😏', '🚀', '👀', '💥', '🎉', '🫡', '🧘‍♂️'];
 
-type Mood =
-  | 'friendly'
-  | 'cheeky'
-  | 'sassy'
-  | 'wise'
-  | 'motivational'
-  | 'techy'
-  | 'deep'
-  | 'random'
+const random = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 
-const emojiBank = ['😂', '🔥', '😎', '🤖', '✨', '🧠', '😏', '🚀', '👀', '💥', '🎉', '🫡', '🧘‍♂️']
+const randomEmoji = () => random(emojiBank);
 
-export const generateUltraReply = (message: string, botName: string) => {
-  const msg = message.toLowerCase()
-  let mood: Mood = 'random'
+export async function generateUltraReply(
+  message: string,
+  botId: string,
+  history: string[] = []
+): Promise<string> {
+  try {
+    const res = await fetch(`http://127.0.0.1:5000/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message, botId, history }),
+    });
 
-  if (/hello|hi|hey|sup/.test(msg)) mood = 'friendly'
-  else if (/thank|genius|smart|good bot/.test(msg)) mood = 'cheeky'
-  else if (/why|how|what|\?$/.test(msg)) mood = 'wise'
-  else if (/joke|funny|roast/.test(msg)) mood = 'sassy'
-  else if (/motivat|inspire/.test(msg)) mood = 'motivational'
-  else if (/tech|code|ai|program/.test(msg)) mood = 'techy'
-  else if (/life|existence|meaning/.test(msg)) mood = 'deep'
+    if (!res.ok) {
+      console.error('[AI-Backend] Error response:', res.statusText);
+      throw new Error('AI backend failed');
+    }
 
-  const moodReplies = repliesData[mood] || repliesData['random']
-  const reply = random(moodReplies)
-  const emoji = randomEmoji()
-
-  const fullReply = Array.isArray(reply) ? reply.join('\n') : reply
-
-  return `${botName} ${emoji}: ${fullReply}`
+    const data = await res.json();
+    return data.reply || "🤖 Sorry, I couldn’t think of a reply.";
+  } catch (err) {
+    console.error('[AI-Backend] Fallback because:', err);
+    // fallback random reply
+    return `🤖 ${randomEmoji()}: Hmm… that’s interesting!`;
+  }
 }
-
-const random = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)]
-
-const randomEmoji = () => random(emojiBank)

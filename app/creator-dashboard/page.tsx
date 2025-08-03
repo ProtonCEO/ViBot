@@ -1,43 +1,53 @@
-'use client';
+'use client'
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import toast, { Toaster } from 'react-hot-toast';
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { signOut } from 'next-auth/react'
+import { motion, AnimatePresence } from 'framer-motion'
+import toast, { Toaster } from 'react-hot-toast'
+import { LogOut } from 'lucide-react'
 
 type Bot = {
-  id: string;
-  name: string;
-  description: string;
-  imageUrl?: string;
-  isPublic: boolean;
-  createdAt?: string;
-};
+  id: string
+  name: string
+  description: string
+  imageUrl?: string
+  isPublic: boolean
+  createdAt?: string
+}
 
 export default function CreatorDashboard() {
-  const [bots, setBots] = useState<Bot[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [bots, setBots] = useState<Bot[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const router = useRouter()
 
   useEffect(() => {
     const fetchBots = async () => {
       try {
-        const res = await fetch('/api/creator-bots');
-        if (!res.ok) throw new Error('Failed to fetch bots');
-        const data = await res.json();
-        setBots(data.bots || []);
+        const res = await fetch('/api/creator-bots')
+        if (!res.ok) throw new Error('Failed to fetch bots')
+        const data = await res.json()
+        setBots(data.bots || [])
       } catch (err) {
-        console.error(err);
-        setError('Failed to load your bots. Please try again later.');
-        toast.error('Failed to load bots 🤕');
+        console.error(err)
+        setError('Failed to load your bots. Please try again later.')
+        toast.error('Failed to load bots 🤕')
       } finally {
-        setLoading(false);
+        setLoading(false)
       }
-    };
+    }
 
-    fetchBots();
-  }, []);
+    fetchBots()
+  }, [])
+
+  const handleLogout = async () => {
+    toast.success('Logging out...')
+    await signOut({ redirect: false })
+    router.push('/explore')
+  }
 
   return (
     <main className="min-h-screen bg-gray-50">
@@ -57,9 +67,10 @@ export default function CreatorDashboard() {
           <Link href="/creator-dashboard/analytics" className="hover:underline">Analytics</Link>
           <Link href="/creator-dashboard/settings" className="hover:underline">Settings</Link>
           <button
-            onClick={() => toast.success('Logged out ✌️')}
-            className="hover:underline"
+            onClick={handleLogout}
+            className="flex items-center gap-2 px-4 py-2 rounded-md hover:bg-red-500 hover:text-white transition duration-200 text-red-600"
           >
+            <LogOut className="w-4 h-4" />
             Logout
           </button>
         </nav>
@@ -85,9 +96,9 @@ export default function CreatorDashboard() {
               <Link href="/creator-dashboard/analytics" onClick={() => setMenuOpen(false)}>Analytics</Link>
               <Link href="/creator-dashboard/settings" onClick={() => setMenuOpen(false)}>Settings</Link>
               <button
-                onClick={() => {
-                  setMenuOpen(false);
-                  toast.success('Logged out ✌️');
+                onClick={async () => {
+                  setMenuOpen(false)
+                  await handleLogout()
                 }}
               >
                 Logout
@@ -162,5 +173,5 @@ export default function CreatorDashboard() {
         )}
       </section>
     </main>
-  );
+  )
 }

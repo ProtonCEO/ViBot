@@ -16,9 +16,10 @@ type Bot = {
   name: string;
   description: string;
   imageUrl?: string;
-  creator: { name: string };
+  creator: { id: string; name: string }; 
   tags?: string[];
   createdAt: string;
+  _count?: { messages: number }; // for leaderboard
 };
 
 type User = {
@@ -29,6 +30,7 @@ type User = {
 export default function ExplorePage() {
   const router = useRouter();
   const [bots, setBots] = useState<Bot[]>([]);
+  const [topBots, setTopBots] = useState<Bot[]>([]);
   const [favorites, setFavorites] = useState<Set<string>>(new Set());
   const [user, setUser] = useState<User | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -58,6 +60,7 @@ export default function ExplorePage() {
     fetchBots();
     fetchUser();
     fetchFavorites();
+    fetchTopBots();
   }, []);
 
   const fetchBots = async () => {
@@ -104,6 +107,16 @@ export default function ExplorePage() {
     }
   };
 
+  const fetchTopBots = async () => {
+    try {
+      const res = await fetch('/api/leaderboard');
+      const data = await res.json();
+      setTopBots(data.topBots || []);
+    } catch {
+      setTopBots([]);
+    }
+  };
+
   const toggleFavoriteAction = async (botId: string) => {
     if (!favorites.has(botId)) {
       const res = await fetch('/api/favorites', {
@@ -123,8 +136,7 @@ export default function ExplorePage() {
   };
 
   const handleLogout = async () => {
-    await fetch('/api/logout', { method: 'POST' });
-    signOut({ callbackUrl: '/login' });
+    await signOut({ callbackUrl: '/login', redirect: true });
   };
 
   const becomeCreator = async () => {
@@ -150,7 +162,7 @@ export default function ExplorePage() {
             className="text-xl font-bold text-black cursor-pointer"
             onClick={() => router.push('/explore')}
           >
-            ProtonWorld
+            ViBot
           </h1>
         </div>
 
@@ -214,7 +226,7 @@ export default function ExplorePage() {
             <button onClick={() => setMenuOpen(false)} className="self-end mb-4">
               <IoMdClose size={24} />
             </button>
-            <Link href="/favorites" className="py-2 text-lg hover:font-medium">❤️ Favorites</Link>
+            <Link href="/favorites" className="py-2 text-lg hover:font-medium">🤍 Favorites</Link>
             <Link href="/history" className="py-2 text-lg hover:font-medium">🕒 History</Link>
             <Link href="/profile" className="py-2 text-lg hover:font-medium">👤 Profile</Link>
             <Link href="/upgrade" className="py-2 text-lg hover:font-medium">🚀 Upgrade</Link>
@@ -224,9 +236,38 @@ export default function ExplorePage() {
             >
               <FiLogOut /> Logout
             </button>
-          </motion.div>
+          </motion.div> 
         )}
       </AnimatePresence>
+      {/* 🏆 Leaderboard */}
+<section className="px-6 pt-6">
+  <h2 className="text-xl font-semibold mb-2">🏆 Trending Bots</h2>
+  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+    {topBots.length > 0 ? (
+      topBots.map((bot, idx) => (
+        <div key={bot.id} className="bg-white p-4 rounded-xl shadow-md">
+          <div className="flex justify-between items-center mb-2">
+            <span className="font-medium">
+              #{idx + 1} - {bot.name}
+            </span>
+            <span className="text-sm text-gray-500">
+              {bot._count?.messages ?? 0} uses
+            </span>
+          </div>
+          <Link
+            href={`/chat?botId=${bot.id}`}
+            className="text-sm text-blue-600 hover:underline"
+          >
+            Chat Now →
+          </Link>
+        </div>
+      ))
+    ) : (
+      <p className="text-sm text-gray-500">No trending bots yet.</p>
+    )}
+  </div>
+</section>
+
 
       <section className="px-6 pt-10">
         <div className="flex justify-between items-center mb-4">

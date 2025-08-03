@@ -8,8 +8,6 @@ declare module 'next-auth' {
       id: string;
       email: string;
       role: Role;
-      hasOnboarded: boolean;
-      interests: string[];
     } & DefaultSession['user'];
   }
 
@@ -17,8 +15,7 @@ declare module 'next-auth' {
     id: string;
     email: string;
     role: Role;
-    hasOnboarded: boolean;
-    interests: string[];
+
   }
 }
 
@@ -27,7 +24,5 @@ declare module 'next-auth/jwt' {
     id: string;
     email: string;
     role: Role;
-    hasOnboarded: boolean;
-    interests: string[];
   }
 }

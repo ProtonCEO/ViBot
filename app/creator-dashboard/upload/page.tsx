@@ -1,24 +1,26 @@
-'use client'
+'use client';
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import toast, { Toaster } from 'react-hot-toast'
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import toast, { Toaster } from 'react-hot-toast';
+import UploadImageButton from '@/components/UploadButton';
 
 export default function UploadBotPage() {
-  const router = useRouter()
-  const [loading, setLoading] = useState(false)
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({
     name: '',
     description: '',
     prompt: '',
     imageUrl: '',
     isPublic: true,
-    tags: ''
-  })
+    tags: '',
+    persona: 'mentor',
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
+    e.preventDefault();
+    setLoading(true);
 
     const res = await fetch('/api/bots', {
       method: 'POST',
@@ -28,20 +30,20 @@ export default function UploadBotPage() {
         tags: form.tags
           .split(',')
           .map(tag => tag.trim())
-          .filter(tag => tag.length > 0) // clean tags
+          .filter(tag => tag.length > 0),
       }),
-    })
+    });
 
-    const data = await res.json()
+    const data = await res.json();
 
     if (res.ok) {
-      toast.success('🚀 Bot uploaded successfully!')
-      setTimeout(() => router.push('/creator-dashboard'), 1500)
+      toast.success('🚀 Bot uploaded successfully!');
+      setTimeout(() => router.push('/creator-dashboard'), 1500);
     } else {
-      toast.error(data.error || 'Upload failed ❌')
-      setLoading(false)
+      toast.error(data.error || 'Upload failed ❌');
+      setLoading(false);
     }
-  }
+  };
 
   return (
     <main className="flex items-center justify-center min-h-screen bg-gray-50 px-4">
@@ -75,13 +77,25 @@ export default function UploadBotPage() {
             onChange={(e) => setForm({ ...form, prompt: e.target.value })}
             required
           />
-          <input
-            type="text"
-            placeholder="Image URL (optional)"
-            className="w-full px-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
-            value={form.imageUrl}
-            onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-          />
+
+          {/* 👇 Cloudinary UploadImageButton integration */}
+          <div>
+            <label className="block text-sm font-medium mb-1">Bot Image</label>
+            <UploadImageButton
+              onUploadAction={(url: string) => {
+                setForm({ ...form, imageUrl: url });
+                toast.success('Image uploaded successfully!');
+              }}
+            />
+            {form.imageUrl && (
+              <img
+                src={form.imageUrl}
+                alt="Bot Preview"
+                className="mt-2 h-24 rounded-xl"
+              />
+            )}
+          </div>
+
           <input
             type="text"
             placeholder="Tags (comma-separated, e.g. 'AI, helper, creative')"
@@ -89,6 +103,21 @@ export default function UploadBotPage() {
             value={form.tags}
             onChange={(e) => setForm({ ...form, tags: e.target.value })}
           />
+
+          <select
+            className="w-full px-4 py-2 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={form.persona}
+            onChange={(e) => setForm({ ...form, persona: e.target.value })}
+          >
+            <option value="mentor">Mentor</option>
+            <option value="father">Father</option>
+            <option value="motivator">Motivator</option>
+            <option value="friend">Friend</option>
+            <option value="chef">Chef</option>
+            <option value="wise">Wise</option>
+            <option value="random">Random</option>
+          </select>
+
           <label className="flex items-center space-x-2 text-sm">
             <input
               type="checkbox"
@@ -97,6 +126,7 @@ export default function UploadBotPage() {
             />
             <span>Make this bot public</span>
           </label>
+
           <button
             type="submit"
             disabled={loading}
@@ -114,5 +144,5 @@ export default function UploadBotPage() {
         </button>
       </div>
     </main>
-  )
+  );
 }

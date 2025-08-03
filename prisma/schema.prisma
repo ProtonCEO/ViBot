@@ -8,26 +8,42 @@ datasource db {
 }
 
 model User {
-  id              String         @id @default(cuid())
-  name            String?
-  email           String         @unique
-  password        String?
-  role            Role           @default(USER)
-  hasOnboarded    Boolean        @default(false)
-  interests       String[]       @default([])
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  becameCreatorAt DateTime?
-  avatarUrl       String?
-  emailVerified   DateTime?
-  image           String? 
-  accounts        Account[]
-  bots            Bot[]          @relation("UserBots")
-  sessions        Session[]
-  notifications   Notification[]
-  favorites       Favorite[]
-  histories       History[]
-  messages        Message[]
+  id                   String         @id @default(cuid())
+  name                 String?
+  email                String         @unique
+  password             String?
+  role                 Role           @default(USER)
+  createdAt            DateTime       @default(now())
+  hasSubscription      Boolean        @default(false)
+  bio                  String?
+  lastActiveAt         DateTime       @default(now())
+  badges               String[]       @default([])
+  updatedAt            DateTime       @updatedAt
+  subscriptionStatus   String         @default("FREE") // FREE, SOLO, FAMILY, PRO
+  subscriptionPlan     String? // Optional: 'Solo', 'Family', 'Pro'
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  purchases            Purchase[] // New relation to Purchase model
+  becameCreatorAt      DateTime?
+  bannerImage          String? // ✅ For future upgrades 
+  showEmail            Boolean? // ✅ Optional toggle
+  avatarUrl            String?
+  emailVerified        DateTime?
+  image                String?
+  accounts             Account[]
+  bots                 Bot[]          @relation("UserBots")
+  ownedBots            Bot[]          @relation(fields: [], references: [])
+  sessions             Session[]
+  notifications        Notification[]
+  favorites            Favorite[]
+  histories            History[]
+  messages             Message[]
+  following            Follow[]       @relation("Following")
+  followers            Follow[]       @relation("Followers")
+  likes                Like[]
+  comments             Comment[]
+  chats                Chat[]
+  sharedChats          SharedChat[]
 }
 
 model Account {
@@ -58,20 +74,29 @@ model Session {
 
 model Bot {
   id          String     @id @default(cuid())
-  name        String
+  name        String     @unique
   description String
   prompt      String
+  persona     String?
   imageUrl    String?
   creatorId   String
   isPublic    Boolean    @default(false)
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
+  price       Float? // null or 0 = free
+  isPaid      Boolean    @default(false)
+  purchases   Purchase[] // who bought this bot
   tags        String[]
   favorites   Favorite[]
   histories   History[]
   messages    Message[]
   usageCount  Int        @default(0)
+  userId      String
+  user        User       @relation(fields: [userId], references: [id])
   creator     User       @relation("UserBots", fields: [creatorId], references: [id])
+  likes       Like[]
+  comments    Comment[]
+  chats       Chat[]
 }
 
 model Notification {
@@ -109,14 +134,93 @@ model History {
 }
 
 model Message {
+  id      String @id @default(cuid())
+  bot     Bot    @relation(fields: [botId], references: [id], onDelete: Cascade)
+  botId   String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId  String
+  content String
+  sender  Sender
+
+  // Regular Chat Relation
+  chatId String
+  chat   Chat   @relation("ChatMessages", fields: [chatId], references: [id], map: "FK_Message_Chat")
+
+  // Shared Chat Relation (uses different field)
+  sharedChatId String?
+  sharedChat   SharedChat? @relation("SharedChatMessages", fields: [sharedChatId], references: [id], map: "FK_Message_SharedChat")
+
+  createdAt DateTime @default(now())
+}
+
+model Purchase {
   id        String   @id @default(cuid())
-  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
-  botId     String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId    String
-  content   String
-  sender    Sender
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  botId     String
+  amount    Float
   createdAt DateTime @default(now())
+
+  @@unique([userId, botId]) // Prevent duplicate purchases
+}
+
+// UPDATED prisma/schema.prisma with marketplace support
+
+model Follow {
+  id          String   @id @default(cuid())
+  follower    User     @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+  followerId  String
+  following   User     @relation("Followers", fields: [followingId], references: [id], onDelete: Cascade)
+  followingId String
+  createdAt   DateTime @default(now())
+
+  @@unique([followerId, followingId]) // prevent duplicate follows
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  botId     String
+  createdAt DateTime @default(now())
+
+  @@unique([userId, botId]) // user can like only once
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  botId     String
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model SharedChat {
+  id        String   @id @default(cuid())
+  chatId    String
+  token     String
+  userId    String
+  createdAt DateTime @default(now())
+
+  user     User      @relation(fields: [userId], references: [id])
+  messages Message[] @relation("SharedChatMessages")
+}
+
+model Chat {
+  id        String   @id
+  userId    String
+  botId     String
+  createdAt DateTime @default(now())
+
+  user     User      @relation(fields: [userId], references: [id])
+  bot      Bot       @relation(fields: [botId], references: [id])
+  messages Message[] @relation("ChatMessages")
+
+  @@unique([userId, botId])
 }
 
 enum Sender {
@@ -127,4 +231,5 @@ enum Sender {
 enum Role {
   USER
   CREATOR
+  ADMIN
 }

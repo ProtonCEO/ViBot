@@ -3,12 +3,18 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import toast, { Toaster } from 'react-hot-toast'
+import UploadImageButton from '@/components/UploadButton'
 
 export default function CreatorSettingsPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(true)
+
   const [name, setName] = useState('')
   const [avatarUrl, setAvatarUrl] = useState('')
+  const [bio, setBio] = useState('')
+  const [bannerUrl, setBannerUrl] = useState('')
+  const [showBots, setShowBots] = useState(true)
+  const [showStats, setShowStats] = useState(true)
 
   useEffect(() => {
     fetchProfile()
@@ -20,6 +26,10 @@ export default function CreatorSettingsPage() {
       const data = await res.json()
       setName(data.user?.name || '')
       setAvatarUrl(data.user?.avatarUrl || '')
+      setBio(data.user?.bio || '')
+      setBannerUrl(data.user?.bannerUrl || '')
+      setShowBots(data.user?.showBots ?? true)
+      setShowStats(data.user?.showStats ?? true)
     } catch {
       toast.error('Failed to load profile 😕')
     } finally {
@@ -33,7 +43,14 @@ export default function CreatorSettingsPage() {
       await fetch('/api/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, avatarUrl }),
+        body: JSON.stringify({
+          name,
+          avatarUrl,
+          bio,
+          bannerUrl,
+          showBots,
+          showStats
+        }),
       })
       toast.success('Profile updated ✨')
     } catch {
@@ -68,6 +85,7 @@ export default function CreatorSettingsPage() {
       </header>
 
       <section className="bg-white p-6 rounded-xl shadow max-w-xl mx-auto space-y-6">
+        {/* Name */}
         <div>
           <label className="block text-sm font-medium mb-1">Name</label>
           <input
@@ -78,23 +96,76 @@ export default function CreatorSettingsPage() {
           />
         </div>
 
+        {/* Avatar */}
         <div>
-          <label className="block text-sm font-medium mb-1">Avatar URL</label>
-          <input
-            type="text"
-            className="w-full border px-4 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
-            value={avatarUrl}
-            onChange={(e) => setAvatarUrl(e.target.value)}
+          <label className="block text-sm font-medium mb-1">Avatar Image</label>
+          <UploadImageButton
+            onUploadAction={(url: string) => {
+              setAvatarUrl(url)
+              toast.success('Avatar uploaded successfully!')
+            }}
           />
           {avatarUrl && (
             <img
               src={avatarUrl}
               alt="Avatar Preview"
-              className="w-20 h-20 rounded-full mt-2"
+              className="w-20 h-20 rounded-full mt-2 object-cover"
             />
           )}
         </div>
 
+        {/* Bio */}
+        <div>
+          <label className="block text-sm font-medium mb-1">Short Bio</label>
+          <textarea
+            rows={3}
+            className="w-full border px-4 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            placeholder="Tell people about your work or vibe..."
+          />
+        </div>
+
+        {/* Banner */}
+        <div>
+          <label className="block text-sm font-medium mb-1">Banner Image</label>
+          <UploadImageButton
+            onUploadAction={(url: string) => {
+              setBannerUrl(url)
+              toast.success('Banner uploaded successfully!')
+            }}
+          />
+          {bannerUrl && (
+            <img
+              src={bannerUrl}
+              alt="Banner Preview"
+              className="w-full h-32 object-cover mt-2 rounded-xl"
+            />
+          )}
+        </div>
+
+        {/* Toggles */}
+        <div className="flex items-center gap-4">
+          <label className="flex items-center space-x-2">
+            <input
+              type="checkbox"
+              checked={showBots}
+              onChange={() => setShowBots(!showBots)}
+            />
+            <span className="text-sm">Show my bots to public</span>
+          </label>
+
+          <label className="flex items-center space-x-2">
+            <input
+              type="checkbox"
+              checked={showStats}
+              onChange={() => setShowStats(!showStats)}
+            />
+            <span className="text-sm">Show public stats</span>
+          </label>
+        </div>
+
+        {/* Password placeholder */}
         <div>
           <label className="block text-sm font-medium mb-1">Password</label>
           <input
@@ -108,6 +179,7 @@ export default function CreatorSettingsPage() {
           </p>
         </div>
 
+        {/* Actions */}
         <div className="flex gap-4">
           <button
             onClick={handleSave}

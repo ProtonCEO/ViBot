@@ -1,31 +1,21 @@
-'use client'
+'use client';
 
-import { useEffect, useState } from 'react'
-import Link from 'next/link'
-import { useRouter } from 'next/navigation'
-import SkeletonCard from '@/components/SkeletonCard'
-
-type Bot = {
-  id: string
-  name: string
-  description: string
-  imageUrl?: string
-  creator: { name: string }
-  tags?: string[]
-  createdAt: string
-}
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import SkeletonCard from '@/components/SkeletonCard';
 
 export default function FavoritesPage() {
-  const router = useRouter()
-  const [bots, setBots] = useState<Bot[]>([])
-  const [loading, setLoading] = useState(true)
+  const router = useRouter();
+  const [favorites, setFavorites] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     fetch('/api/favorites')
       .then(res => res.json())
-      .then(data => setBots(data.bots))
-      .finally(() => setLoading(false))
-  }, [])
+      .then(data => setFavorites(data.favorites || []))
+      .finally(() => setLoading(false));
+  }, []);
 
   return (
     <main className="min-h-screen bg-gray-50 p-6">
@@ -45,25 +35,25 @@ export default function FavoritesPage() {
             <SkeletonCard key={idx} />
           ))}
         </div>
-      ) : bots.length === 0 ? (
+      ) : favorites.length === 0 ? (
         <p className="text-center text-gray-500">No favorites yet.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          {bots.map(bot => (
+          {favorites.map(fav => (
             <div
-              key={bot.id}
+              key={fav.id}
               className="bg-white p-4 rounded-2xl shadow hover:shadow-lg transition-all"
             >
               <img
-                src={bot.imageUrl || 'https://placehold.co/400x200?text=AI+Bot'}
-                alt={bot.name}
+                src={fav.bot.imageUrl || 'https://placehold.co/400x200?text=AI+Bot'}
+                alt={fav.bot.name}
                 className="w-full h-40 object-cover rounded-xl mb-4"
               />
-              <h3 className="text-lg font-semibold">{bot.name}</h3>
-              <p className="text-sm text-gray-600 mb-1">by {bot.creator.name}</p>
-              <p className="text-sm text-gray-700 mb-2">{bot.description}</p>
+              <h3 className="text-lg font-semibold">{fav.bot.name}</h3>
+              <p className="text-sm text-gray-600 mb-1">by {fav.bot.creator?.name || 'Unknown'}</p>
+              <p className="text-sm text-gray-700 mb-2">{fav.bot.description}</p>
               <Link
-                href={`/chat?botId=${bot.id}`}
+                href={`/chat?botId=${fav.bot.id}`}
                 className="inline-block px-4 py-2 bg-black text-white rounded-xl hover:bg-gray-800 text-sm"
               >
                 Chat →
@@ -73,6 +63,5 @@ export default function FavoritesPage() {
         </div>
       )}
     </main>
-  )
+  );
 }
- 

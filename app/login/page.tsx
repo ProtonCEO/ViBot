@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,59 +12,45 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleCredentialsLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    try {
-      const res = await fetch('/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ ...form, role: 'USER' }),
-      });
+    const res = await signIn('credentials', {
+      redirect: false,
+      email: form.email,
+      password: form.password,
+      callbackUrl: '/explore',
+    });
 
-      const data = await res.json();
-      setLoading(false);
+    setLoading(false);
 
-      if (res.ok && data.user) {
-        // 🔥 manually trigger NextAuth session refresh
-        await signIn('credentials', {
-          redirect: false,
-          email: form.email,
-          password: form.password,
-        });
-        router.push('/onboarding'); // 👈 force them to onboarding
-      } else {
-        setError(data.error || 'Login failed');
-      }
-    } catch (err) {
-      console.error(err);
-      setError('Something went wrong');
-      setLoading(false);
+    if (res?.error) {
+      setError(res.error);
+    } else {
+      router.push('/explore');
     }
   };
 
   const handleOAuth = () => {
     signIn('google', {
-      callbackUrl: '/onboarding', // 👈 goes through onboarding
+      callbackUrl: '/explore',
+      prompt: 'select_account',
     });
   };
 
   return (
     <main className="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-6">
       <div className="w-full max-w-md bg-white shadow-2xl rounded-2xl p-8 space-y-6">
-        {/* logo */}
         <div className="text-center">
           <h1 className="text-3xl font-extrabold text-black">Welcome Back 👋</h1>
           <p className="text-gray-600 text-sm mt-1">
-            Log in to explore ProtonWorld
+            Log in to explore ViBot
           </p>
         </div>
 
-        {/* form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleCredentialsLogin} className="space-y-4">
           <input
             type="email"
             placeholder="Email"
@@ -90,20 +76,18 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* divider */}
         <div className="flex items-center gap-2 text-gray-400 text-sm">
           <div className="flex-1 h-px bg-gray-200" />
           OR
           <div className="flex-1 h-px bg-gray-200" />
         </div>
 
-        {/* google */}
         <button
           onClick={handleOAuth}
           className="w-full flex items-center justify-center gap-3 px-4 py-3 font-medium text-black bg-gray-100 rounded-xl hover:bg-gray-200 border"
         >
           <Image
-            src="https://upload.wikimedia.org/wikipedia/commons/5/53/Google_%22G%22_Logo.svg"
+            src="/google.svg"
             alt="Google"
             width={20}
             height={20}
@@ -115,13 +99,9 @@ export default function LoginPage() {
           <p className="text-red-500 text-center text-sm mt-2">{error}</p>
         )}
 
-        {/* signup link */}
         <p className="text-center text-sm text-gray-600">
           Don’t have an account?{' '}
-          <Link
-            href="/signup"
-            className="text-black font-medium hover:underline"
-          >
+          <Link href="/signup" className="text-black font-medium hover:underline">
             Sign Up
           </Link>
         </p>

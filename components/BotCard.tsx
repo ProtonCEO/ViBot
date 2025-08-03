@@ -14,7 +14,7 @@ export default function BotCard({
     name: string
     description: string
     imageUrl?: string
-    creator?: { name: string }
+    creator?: { id?: string; name?: string }
     tags?: string[]
     createdAt: string
   }
@@ -49,8 +49,18 @@ export default function BotCard({
       <h2 className="text-lg font-bold truncate">{bot.name}</h2>
 
       <p className="text-xs text-gray-500">
-        by {bot.creator?.name || 'Unknown'} •{' '}
-        {new Date(bot.createdAt).toLocaleDateString()}
+        by{' '}
+        {bot.creator?.id ? (
+          <Link
+            href={`/creator?id=${bot.creator.id}`} // ✅ fixed this line
+            className="text-blue-600 hover:underline"
+          >
+            {bot.creator.name || 'Unknown'}
+          </Link>
+        ) : (
+          <span className="text-gray-400">Unknown</span>
+        )}{' '}
+        • {new Date(bot.createdAt).toLocaleDateString()}
       </p>
 
       <p className="text-sm text-gray-600 line-clamp-3">{bot.description}</p>

@@ -1,78 +1,64 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
-import { jwtVerify } from "jose";
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
+import { getToken } from 'next-auth/jwt'
 
 const PUBLIC_PATHS = [
-  "/login",
-  "/signup",
-  "/favicon.ico",
-  "/api/login",
-  "/api/signup",
-  "/api/auth",
-  "/creator-login",
-  "/onboarding",
-];
+  '/login',
+  '/signup',
+  '/creator-login',
+  '/creator-signup',
+  '/favicon.ico',
+  '/api/auth',
+]
 
 export async function middleware(req: NextRequest) {
-  const { pathname, searchParams } = req.nextUrl;
+  const { pathname } = req.nextUrl
 
-  if (PUBLIC_PATHS.some((path) => pathname.startsWith(path))) {
-    return NextResponse.next();
+  if (PUBLIC_PATHS.some(path => pathname.startsWith(path))) {
+    return NextResponse.next()
   }
 
-  let userPayload: any = null;
+  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET })
 
-  const nextAuthToken = await getToken({
-    req,
-    secret: process.env.NEXTAUTH_SECRET,
-  });
-
-  if (nextAuthToken) {
-    console.log("✅ NextAuth token found", nextAuthToken);
-    userPayload = nextAuthToken;
+  if (!token) {
+    console.log('🚫 No token — redirecting to login')
+    const loginUrl = new URL('/login', req.url)
+    loginUrl.searchParams.set('callbackUrl', req.nextUrl.pathname)
+    return NextResponse.redirect(loginUrl)
   }
 
-  if (!userPayload) {
-    const cookieToken = req.cookies.get("token")?.value;
-    if (!cookieToken) {
-      console.log("❌ No token found — redirecting to login");
-      return NextResponse.redirect(new URL("/login", req.url));
-    }
+  // 🔥 log it
+  console.log('🔐 Authenticated:', {
+    email: token.email,
+    role: token.role,
+    path: pathname
+  })
 
-    try {
-      const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-      const { payload } = await jwtVerify(cookieToken, secret);
-      console.log("✅ Custom JWT payload:", payload);
-      userPayload = payload;
-    } catch (err) {
-      console.error("❌ JWT verification failed — redirecting to login:", err);
-      return NextResponse.redirect(new URL("/login", req.url));
-    }
+  // 🧹 Fire & forget activity ping
+  if (token.email) {
+    fetch(`${req.nextUrl.origin}/api/active-ping`, {
+      method: 'POST',
+      body: JSON.stringify({ email: token.email }),
+      headers: { 'Content-Type': 'application/json' },
+    }).catch((err) => console.error('Failed to ping activity:', err))
   }
 
-  if (pathname.startsWith("/creator-dashboard")) {
-    const promote = searchParams.get("promote");
-    const reload = searchParams.get("reload");
-
-    if (promote === "true" || reload === "true") {
-      return NextResponse.next();
-    }
-
-    if (userPayload.role !== "CREATOR") {
-      console.log("❌ Not a creator — redirecting");
-      return NextResponse.redirect(new URL("/login", req.url));
+  if (pathname.startsWith('/creator-dashboard')) {
+    if (token.role !== 'CREATOR') {
+      console.log('🚫 Not a CREATOR — redirecting to creator-login')
+      const creatorLoginUrl = new URL('/creator-login', req.url)
+      creatorLoginUrl.searchParams.set('callbackUrl', req.nextUrl.pathname)
+      return NextResponse.redirect(creatorLoginUrl)
     }
   }
 
-  if (!userPayload.hasOnboarded && pathname !== "/onboarding") {
-    console.log("🚧 User has not completed onboarding — redirecting");
-    return NextResponse.redirect(new URL("/onboarding", req.url));
-  }
-
-  return NextResponse.next();
+  return NextResponse.next()
 }
 
 export const config = {
-  matcher: ["/explore", "/creator-dashboard/:path*", "/api/me"],
-};
+  matcher: [
+    '/explore',
+    '/creator-dashboard/:path*',
+    '/admin/:path*',
+  ],
+}

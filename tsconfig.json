@@ -29,6 +29,6 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "types/next-auth.d.ts"
-  ],
+, "uploadthing.config"  ],
   "exclude": ["node_modules"]
 }

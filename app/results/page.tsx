@@ -200,7 +200,7 @@ export default function ResultsPage() {
           className="text-xl font-bold text-black cursor-pointer"
           onClick={() => router.push('/explore')}
         >
-          ProtonWorld
+          ViBot
         </h1>
 
         <input

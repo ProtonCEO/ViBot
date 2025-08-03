@@ -11,12 +11,15 @@ export async function GET(req: NextRequest) {
     const sort = searchParams.get('sort') || 'newest';
     const search = searchParams.get('search')?.toLowerCase();
     const limit = parseInt(searchParams.get('limit') || '12', 10);
-    const skip = parseInt(searchParams.get('skip') || '0', 10);
+    const skip = parseInt(searchParams.get('skip') || '0', 10); // ensure skip is correctly passed
 
     if (botId) {
       const bot = await prisma.bot.findUnique({
         where: { id: botId },
-        include: { creator: { select: { name: true } } },
+        include: {
+          creator: true,
+          user: true,
+        },
       });
 
       if (!bot) {
@@ -38,15 +41,21 @@ export async function GET(req: NextRequest) {
           ],
         }),
       },
-      include: { creator: { select: { name: true } } },
+      include: {
+        creator: true,
+        user: true,
+        _count: true,
+      },
       orderBy:
         sort === 'oldest'
           ? { createdAt: 'asc' }
           : sort === 'popular'
           ? { usageCount: 'desc' }
+          : sort === 'trending'
+          ? [{ usageCount: 'desc' }, { createdAt: 'desc' }]
           : { createdAt: 'desc' },
-      skip,
-      take: limit,
+      skip, // pagination: passing the skip value correctly
+      take: limit, // pagination: passing the limit value correctly
     });
 
     return NextResponse.json({ bots });
@@ -63,7 +72,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { name, description, prompt, imageUrl, tags, isPublic } = await req.json();
+    const creatorId = token.id;
+
+    const { name, description, prompt, imageUrl, tags, isPublic, persona } = await req.json();
 
     if (!name || !description || !prompt) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
@@ -74,10 +85,16 @@ export async function POST(req: NextRequest) {
         name,
         description,
         prompt,
-        imageUrl: imageUrl || null,
+        imageUrl,
         tags,
-        isPublic: !!isPublic,
-        creatorId: token.id,
+        isPublic,
+        persona,
+        creator: {
+          connect: { id: creatorId },
+        },
+        user: {
+          connect: { id: creatorId },
+        },
       },
     });
 
