@@ -38,7 +38,7 @@ function ChatContent() {
   const [bot, setBot] = useState<Bot | null>(null)
   const [botLoading, setBotLoading] = useState(true)
   const [similarBots, setSimilarBots] = useState<Bot[]>([])
-  const [userId, setUserId] = useState('') // ✅ NEW: userId state
+  const [userId, setUserId] = useState('')
   const chatEndRef = useRef<HTMLDivElement>(null)
 
   const scrollToBottom = () => {
@@ -70,8 +70,8 @@ function ChatContent() {
       try {
         const res = await fetch(`/api/messages?botId=${botId}`)
         const data = await res.json()
-        const history = (data.messages || []).map((m: any) => ({
-          sender: m.sender,
+        const history: Message[] = (data.messages || []).map((m: any) => ({
+          sender: m.sender === 'USER' ? 'USER' : 'BOT',
           text: m.content,
           createdAt: m.createdAt,
         }))
@@ -104,15 +104,15 @@ function ChatContent() {
     fetchBot()
     fetchHistory()
     fetchSimilarBots()
-    fetchUser() // ✅ call it here
-
+    fetchUser()
   }, [botId])
 
   const sendMessage = async () => {
     if (!input.trim() || !botId) return
     const msgText = input.trim()
 
-    setMessages(prev => [...prev, { sender: 'USER', text: msgText }])
+    const userMessage: Message = { sender: 'USER', text: msgText }
+    setMessages(prev => [...prev, userMessage])
     setInput('')
     setLoading(true)
 
@@ -207,21 +207,16 @@ function ChatContent() {
             </div>
           </div>
 
-          {/* Share icon button */}
           <button
             onClick={async () => {
               try {
                 const res = await fetch('/api/share-chat', {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({
-                    messages,
-                    chatId: `${botId}-${userId}`, // ✅ now works
-                  }),
+                  body: JSON.stringify({ messages, chatId: `${botId}-${userId}` }),
                 })
 
                 const data = await res.json()
-
                 if (!res.ok) throw new Error(data.error || 'Failed to create link')
 
                 const url = `${window.location.origin}/shared?id=${data.id}&token=${data.token}`
