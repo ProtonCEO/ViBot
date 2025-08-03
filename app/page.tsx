@@ -11,7 +11,7 @@ export default function HomePage() {
   const [messages, setMessages] = useState<Message[]>([])
   const [loading, setLoading] = useState(false)
   const chatEndRef = useRef<HTMLDivElement>(null)
-  const defaultBotId = 'cmdvjh77z0003upi07shlumis'
+  const defaultBotId = 'cmdw1y8j20001upno219ufe0i'
 
   const scrollToBottom = () => {
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth' })
